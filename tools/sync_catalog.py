@@ -62,18 +62,19 @@ def ls(fid):
     return res
 
 
-def media(items):
+def media(items, everything=False):
+    if everything: return [[x['id'], 0] for x in items if not x['folder']]
     return [[x['id'], 1] if x['kind'] == 'vid' else [x['id'], 0] for x in items if x['kind'] in ('img', 'vid')]
 
 
-def media_recursive(fid, depth=0):
+def media_recursive(fid, depth=0, everything=False):
     items = ls(fid)
     if items is None: return None
-    out = media(items)
+    out = media(items, everything)
     if depth < 3:
         for x in items:
             if x['folder']:
-                sub = media_recursive(x['id'], depth + 1)
+                sub = media_recursive(x['id'], depth + 1, everything)
                 if sub: out += sub
     return out
 
@@ -107,15 +108,13 @@ def refresh(a):
     old = a['f']; old_ids = {f[0] for f in old}
     direct = ls(a['id'])
     if direct is None: return None  # Drive unreachable for this folder: keep as is
-    D = media(direct)
-    cur = D
-    if old_ids and len(old_ids & {f[0] for f in D}) < 0.9 * len(old_ids) and any(x['folder'] for x in direct):
-        R = media_recursive(a['id'])
-        if R is not None: cur = R
-    cur_ids = {f[0] for f in cur}
-    if old_ids and len(old_ids & cur_ids) < 0.5 * len(old_ids):
+    cur, present = media(direct), {f[0] for f in media(direct, True)}
+    if old_ids and len(old_ids & present) < 0.9 * len(old_ids) and any(x['folder'] for x in direct):
+        R, RA = media_recursive(a['id']), media_recursive(a['id'], everything=True)
+        if R is not None and RA is not None: cur, present = R, {f[0] for f in RA}
+    if old_ids and len(old_ids & present) < 0.5 * len(old_ids):
         return None  # looks like a partial read: never wipe an album
-    kept = [f for f in old if f[0] in cur_ids]
+    kept = [f for f in old if f[0] in present]  # a file leaves the album only when it is gone from Drive
     added = [f for f in cur if f[0] not in old_ids]
     nf = kept + added
     return nf if nf != old else None
