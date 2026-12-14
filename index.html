@@ -547,11 +547,8 @@ async function downloadStamped(id, btn){
     let src;
     try{ src=await load(`https://lh3.googleusercontent.com/d/${id}=w2000`); }
     catch(_){ src=await load(`https://drive.google.com/thumbnail?id=${id}&sz=w2000`); }
-    const logo=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='logo.png';});
     const c=document.createElement('canvas');c.width=src.naturalWidth;c.height=src.naturalHeight;
     const g=c.getContext('2d');g.drawImage(src,0,0);
-    const w=Math.round(c.width*.16),h=Math.round(logo.naturalHeight*w/logo.naturalWidth),pad=Math.round(c.width*.02);
-    g.globalAlpha=.9;g.drawImage(logo,c.width-w-pad,c.height-h-pad,w,h);
     c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`מאור-טוביה-${id}.jpg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);btn.textContent=old;},'image/jpeg',.92);
   }catch(e){
     window.open(`https://drive.google.com/uc?export=download&id=${id}`,'_blank','noopener');btn.textContent=old;
