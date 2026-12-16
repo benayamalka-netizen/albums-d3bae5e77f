@@ -331,6 +331,7 @@ function home(){
   <div class="row chips" role="group" aria-label="נושא"><button data-c="" class="${cat?'':'on'}">כל הנושאים<span class="n">${he(allN)}</span></button>${cats.map(c=>`<button data-c="${esc(c)}" class="${c==cat?'on':''}" title="${he(cc(c))} תמונות וסרטונים">${esc(c)}<span class="n">${he(cc(c))}</span></button>`).join('')}</div>
   <div class="row chips tags" role="group" aria-label="תגיות"><span class="lbl">תגיות:</span>${tags.map(([t,n])=>`<button data-t="${esc(t.trim())}" class="${q.trim()==t.trim()?'on':''}">${esc(t.trim())}<span class="n">${n}</span></button>`).join('')}</div></div></div>
   <main class="wrap" id="list"></main>`;
+  syncPickUI();
   $('#sort').value=sort;
   list();
   app.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{year=b.dataset.y;home()});
@@ -537,6 +538,7 @@ function album(a){
   <div class="tools"><a class="btn gold" href="#${K}/a/${a.id}/0" id="ss">▶ הצגת מצגת</a><a class="btn" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${a.id}">פתיחה והורדה בדרייב</a><button class="btn" id="pickMode" onclick="togglePickMode()">▣ בחירת תמונות לאלבום אישי</button><button class="btn" id="cp">שיתוף האלבום</button></div></div></header>
   ${viewBar(a.f.length)}<div class="wrap" id="gh"></div><div class="wrap"><div class="sibs">${sib(pv,'',' → האלבום הקודם')}${sib(nx,'nx','האלבום הבא ←')}</div></div>`;
   scrollTo({top:0,behavior:'instant'});
+  syncPickUI();
   $('#cp').onclick=()=>share(a.t);
   $('#ss').onclick=()=>{slideshow=true};
   const items=a.f.map((_,i)=>[a,i]);
