@@ -417,8 +417,12 @@ async function downloadPickedZip(){
     for(let n=0;n<items.length;n++){
       const [a,i]=items[n],id=a.f[i][0];
       let response;
-      try{response=await fetch('https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w2000',{mode:'cors',cache:'no-store'})}
-      catch(_){response=await fetch('https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w2000',{mode:'cors',cache:'no-store'})}
+      try{
+        response=await fetch('https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w2000',{mode:'cors',cache:'no-store'});
+        if(!response.ok)throw new Error('image source unavailable');
+      }catch(_){
+        response=await fetch('https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w2000',{mode:'cors',cache:'no-store'});
+      }
       if(!response.ok)throw new Error('לא ניתן להוריד תמונה');
       const data=new Uint8Array(await response.arrayBuffer()),name=enc.encode(String(n+1).padStart(3,'0')+'-'+String(a.t||'תמונה').replace(/[\\/:*?"<>|]/g,'-').slice(0,45)+'.jpg');
       const crc=crc32(data),lh=joinBytes([new Uint8Array([0x50,0x4b,3,4]),new Uint8Array(u16(20)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u32(crc)),new Uint8Array(u32(data.length)),new Uint8Array(u32(data.length)),new Uint8Array(u16(name.length)),new Uint8Array(u16(0)),name]);
