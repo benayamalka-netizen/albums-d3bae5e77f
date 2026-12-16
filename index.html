@@ -189,6 +189,7 @@ select{background:var(--panel);border:1px solid var(--line);border-radius:999px;
 .sib.nx{flex-direction:row-reverse;text-align:left}
 
 /* ===== אלבום אישי זמני ===== */
+body.pick-mode .ph .ov{opacity:1}
 .pb{pointer-events:auto;min-width:34px;height:34px;padding:0 9px;border-radius:999px;background:rgba(8,11,17,.72);color:#fff;border:1px solid rgba(255,255,255,.65);font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .pb.on{background:var(--gold);border-color:#fff}
 #pickbar{position:fixed;z-index:20;inset:auto 12px max(12px,env(safe-area-inset-bottom,0px));display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.22);backdrop-filter:blur(10px)}
@@ -372,6 +373,7 @@ let PICK_MODE=false;
 const PICKED=new Map();
 const pickKey=(a,i)=>a.id+':'+a.f[i][0];
 function syncPickUI(){
+  document.body.classList.toggle('pick-mode',PICK_MODE);
   const bar=document.getElementById('pickbar');
   if(!bar)return;
   const n=PICKED.size;
@@ -425,9 +427,9 @@ async function downloadPickedZip(){
       }
       if(!response.ok)throw new Error('לא ניתן להוריד תמונה');
       const data=new Uint8Array(await response.arrayBuffer()),name=enc.encode(String(n+1).padStart(3,'0')+'-'+String(a.t||'תמונה').replace(/[\\/:*?"<>|]/g,'-').slice(0,45)+'.jpg');
-      const crc=crc32(data),lh=joinBytes([new Uint8Array([0x50,0x4b,3,4]),new Uint8Array(u16(20)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u32(crc)),new Uint8Array(u32(data.length)),new Uint8Array(u32(data.length)),new Uint8Array(u16(name.length)),new Uint8Array(u16(0)),name]);
+      const crc=crc32(data),lh=joinBytes([new Uint8Array([0x50,0x4b,3,4]),new Uint8Array(u16(20)),new Uint8Array(u16(0x800)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u32(crc)),new Uint8Array(u32(data.length)),new Uint8Array(u32(data.length)),new Uint8Array(u16(name.length)),new Uint8Array(u16(0)),name]);
       local.push(lh,data);
-      const ch=joinBytes([new Uint8Array([0x50,0x4b,1,2]),new Uint8Array(u16(20)),new Uint8Array(u16(20)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u32(crc)),new Uint8Array(u32(data.length)),new Uint8Array(u32(data.length)),new Uint8Array(u16(name.length)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u32(0)),new Uint8Array(u32(offset)),name]);
+      const ch=joinBytes([new Uint8Array([0x50,0x4b,1,2]),new Uint8Array(u16(20)),new Uint8Array(u16(20)),new Uint8Array(u16(0x800)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u32(crc)),new Uint8Array(u32(data.length)),new Uint8Array(u32(data.length)),new Uint8Array(u16(name.length)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u32(0)),new Uint8Array(u32(offset)),name]);
       central.push(ch);offset+=lh.length+data.length;
     }
     const cd=joinBytes(central),end=joinBytes([new Uint8Array([0x50,0x4b,5,6]),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(items.length)),new Uint8Array(u16(items.length)),new Uint8Array(u32(cd.length)),new Uint8Array(u32(offset)),new Uint8Array(u16(0))]);
